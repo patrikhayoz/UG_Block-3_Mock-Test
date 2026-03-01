@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Economics Mock Test — UG Block 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1c1c2a;
+    --border: #2a2a3d;
+    --accent: #7c6aff;
+    --accent2: #ff6a9b;
+    --green: #2dff8e;
+    --red: #ff4d6a;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --gold: #ffd166;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,106,255,0.15), transparent),
+                radial-gradient(ellipse 50% 40% at 90% 80%, rgba(255,106,155,0.08), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; position: relative; z-index: 1; }
+  .screen.active { display: block; }
+
+  /* ── LANDING ── */
+  #landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+  }
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    background: rgba(124,106,255,0.12);
+    border: 1px solid rgba(124,106,255,0.3);
+    padding: 0.35rem 0.9rem;
+    border-radius: 2rem;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+  h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 2.5rem; max-width: 480px; }
+  .meta-pills { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2.5rem; }
+  .pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 2rem;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill strong { color: var(--text); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.2rem;
+    padding: 2rem;
+    width: 100%;
+    max-width: 440px;
+  }
+  .card label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+  .card input, .card select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.75rem 1rem;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    margin-bottom: 1.25rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .card input:focus { border-color: var(--accent); }
+  .btn {
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 0.7rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:hover { opacity: 0.88; }
+  .btn:active { transform: scale(0.98); }
+  .btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); margin-top: 0.75rem; }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--text); }
+  .teacher-link { margin-top: 2rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; text-decoration: underline; }
+  .teacher-link:hover { color: var(--accent); }
+
+  /* ── QUIZ ── */
+  #quiz { padding: 0; }
+  .quiz-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .qh-name { font-size: 0.85rem; color: var(--muted); flex: 1; }
+  .qh-name strong { color: var(--text); }
+  .progress-bar {
+    flex: 2;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .qh-count { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+
+  .quiz-body { padding: 2rem 1.5rem; max-width: 720px; margin: 0 auto; }
+  .question-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.6rem;
+  }
+  .question-text {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 1.75rem;
+  }
+  .options { display: grid; gap: 0.75rem; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(124,106,255,0.06); }
+  .option.selected { border-color: var(--accent); background: rgba(124,106,255,0.12); }
+  .option.correct { border-color: var(--green); background: rgba(45,255,142,0.08); }
+  .option.wrong { border-color: var(--red); background: rgba(255,77,106,0.08); }
+  .opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 0.35rem;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+  }
+  .option.selected .opt-letter { background: var(--accent); color: #fff; }
+  .option.correct .opt-letter { background: var(--green); color: #000; }
+  .option.wrong .opt-letter { background: var(--red); color: #fff; }
+
+  .quiz-nav {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-bottom: 3rem;
+  }
+  .btn-nav {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.7rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--text); }
+  .btn-nav.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-nav.primary:hover { opacity: 0.88; }
+  .btn-nav.submit { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  /* ── RESULTS ── */
+  #results { padding: 3rem 1.5rem; max-width: 720px; margin: 0 auto; }
+  .results-hero { text-align: center; margin-bottom: 3rem; }
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    border: 4px solid var(--accent);
+    position: relative;
+  }
+  .score-ring .score-num { font-size: 2.2rem; font-weight: 800; }
+  .score-ring .score-label { font-size: 0.7rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .result-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .result-sub { color: var(--muted); font-size: 0.9rem; }
+
+  .review-list { display: grid; gap: 1rem; margin-top: 2rem; }
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    padding: 1.1rem 1.2rem;
+  }
+  .review-item.correct-item { border-color: rgba(45,255,142,0.3); }
+  .review-item.wrong-item { border-color: rgba(255,77,106,0.25); }
+  .ri-top { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .ri-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .ri-q { font-size: 0.9rem; font-weight: 600; line-height: 1.4; flex: 1; }
+  .ri-answer { font-size: 0.8rem; font-family: 'IBM Plex Mono', monospace; }
+  .ri-answer .your { color: var(--red); }
+  .ri-answer .correct { color: var(--green); }
+
+  /* ── LEADERBOARD ── */
+  #leaderboard { padding: 2rem 1.5rem; max-width: 760px; margin: 0 auto; }
+  .lb-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: gap; gap: 1rem; }
+  .lb-title { font-size: 1.8rem; font-weight: 800; }
+  .lb-title span { color: var(--accent); }
+  .lb-refresh {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .lb-refresh:hover { border-color: var(--accent); color: var(--text); }
+  .lb-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-card .sv { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .stat-card .sl { font-size: 0.72rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; margin-top: 0.2rem; }
+  .lb-table { width: 100%; border-collapse: collapse; }
+  .lb-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    padding: 0.6rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-table td {
+    padding: 0.9rem 1rem;
+    font-size: 0.92rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .lb-table tr:hover td { background: var(--surface2); }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: var(--surface2);
+    color: var(--muted);
+  }
+  .rank-badge.r1 { background: var(--gold); color: #000; }
+  .rank-badge.r2 { background: #c0c0c0; color: #000; }
+  .rank-badge.r3 { background: #cd7f32; color: #000; }
+  .score-bar-wrap { display: flex; align-items: center; gap: 0.75rem; }
+  .score-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    min-width: 4px;
+  }
+  .no-data { text-align: center; color: var(--muted); padding: 3rem; font-size: 0.9rem; }
+
+  /* ── TEACHER LOGIN ── */
+  #teacher-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  #teacher-login .card { max-width: 380px; text-align: center; }
+  #teacher-login h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.4rem; }
+  #teacher-login p { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
+
+  .confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+  }
+  .confirm-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.2rem;
+    padding: 2rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .confirm-box h3 { font-size: 1.2rem; margin-bottom: 0.75rem; }
+  .confirm-box p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; line-height: 1.5; }
+  .confirm-btns { display: flex; gap: 0.75rem; }
+  .confirm-btns .btn { margin: 0; }
+
+  .error-msg { color: var(--red); font-size: 0.82rem; margin-top: -0.75rem; margin-bottom: 0.75rem; }
+
+  @media (max-width: 500px) {
+    .quiz-header { flex-wrap: wrap; }
+    .progress-bar { order: 3; flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="screen active">
+  <div class="badge">UG Block 3 · Economics</div>
+  <h1>Mock Test<br><span>Weeks 1–3</span></h1>
+  <p class="subtitle">80 questions covering GDP, demand & supply, market structures, monetary & fiscal policy, and more.</p>
+  <div class="meta-pills">
+    <span class="pill"><strong>80</strong> Questions</span>
+    <span class="pill"><strong>Multiple choice</strong> format</span>
+    <span class="pill"><strong>Results</strong> shown after</span>
+  </div>
+  <div class="card">
+    <label>Your name</label>
+    <input type="text" id="student-name" placeholder="Enter your full name" autocomplete="off">
+    <div id="name-error" class="error-msg" style="display:none">Please enter your name to continue.</div>
+    <button class="btn" onclick="startQuiz()">Begin Test →</button>
+  </div>
+  <span class="teacher-link" onclick="showScreen('teacher-login')">Teacher / Leaderboard access</span>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="qh-name">Student: <strong id="qh-name-display"></strong></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="qh-count" id="qh-count">1 / 80</div>
+  </div>
+  <div class="quiz-body">
+    <div class="question-num" id="question-num"></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+    <div class="quiz-nav" id="quiz-nav"></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="results-hero">
+    <div class="score-ring" id="score-ring">
+      <span class="score-num" id="score-num">—</span>
+      <span class="score-label">out of 80</span>
+    </div>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-sub" id="result-sub"></div>
+  </div>
+  <div class="review-list" id="review-list"></div>
+  <button class="btn secondary" style="margin-top:2rem" onclick="location.reload()">← Take Again</button>
+</div>
+
+<!-- TEACHER LOGIN -->
+<div id="teacher-login" class="screen">
+  <div class="card">
+    <h2>Teacher Access</h2>
+    <p>Enter the teacher password to view the class leaderboard.</p>
+    <label>Password</label>
+    <input type="password" id="teacher-pw" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()">
+    <div id="pw-error" class="error-msg" style="display:none">Incorrect password.</div>
+    <button class="btn" onclick="checkPw()">Access Leaderboard →</button>
+    <button class="btn secondary" onclick="showScreen('landing')">← Back</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="screen">
+  <div class="lb-header">
+    <div class="lb-title">Class <span>Leaderboard</span></div>
+    <button class="lb-refresh" onclick="renderLeaderboard()">↺ Refresh</button>
+  </div>
+  <div class="lb-stats" id="lb-stats"></div>
+  <table class="lb-table">
+    <thead>
+      <tr>
+        <th>RANK</th>
+        <th>STUDENT</th>
+        <th>SCORE</th>
+        <th>%</th>
+        <th>PERFORMANCE</th>
+      </tr>
+    </thead>
+    <tbody id="lb-body"></tbody>
+  </table>
+  <div id="lb-no-data" class="no-data" style="display:none">No submissions yet.</div>
+  <button class="btn secondary" style="margin-top:2rem; max-width:220px" onclick="showScreen('landing')">← Back to Quiz</button>
+</div>
+
+<!-- CONFIRM SUBMIT OVERLAY -->
+<div id="confirm-overlay" class="confirm-overlay" style="display:none">
+  <div class="confirm-box">
+    <h3>Submit your answers?</h3>
+    <p>You've answered <span id="confirm-answered">0</span> out of 80 questions. Unanswered questions will be marked as incorrect. This cannot be undone.</p>
+    <div class="confirm-btns">
+      <button class="btn secondary" onclick="document.getElementById('confirm-overlay').style.display='none'">Review More</button>
+      <button class="btn" onclick="finalSubmit()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUESTION BANK (80 questions)
+// ═══════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  // ── WEEK 1 ──
+  {q:"What is the primary criticism of GDP?",o:["GDP underestimates military expenditure","GDP includes too many welfare measures","GDP measures economic quantity but not quality of life","GDP ignores international trade"],a:2},
+  {q:"GDP is mostly calculated using which formula?",o:["Y = C + S + T","Y = C + I + G + (X – M)","Y = W + R + I + P","Y = C + G + NX"],a:1},
+  {q:"Which of the following is excluded from GDP calculation?",o:["Government spending","Capital formation","Household services","Export earnings"],a:2},
+  {q:"Higher income inequality is associated with:",o:["Lower life expectancy","Higher life expectancy","Stable health outcomes","Increased government revenue"],a:0},
+  {q:"Which of the following is included in GDP?",o:["Sale of second-hand car","Government pension payments","New government road construction","Share purchases"],a:2},
+  {q:"GDP per capita is a better measure of living standards than total GDP.",o:["True","False"],a:0,tf:true},
+  {q:"Real GDP adjusts nominal GDP for changes in prices.",o:["True","False"],a:0,tf:true},
+  {q:"Which of the following is NOT included in the six variables used for the Happiness Index?",o:["GDP per capita","Social support","Military expenditure","Freedom to make life choices"],a:2},
+  {q:"According to the Law of Demand, what happens when the price of a good decreases (other things equal)?",o:["Quantity demanded decreases","Quantity demanded increases","Changes in the price of the good itself","Changes in population"],a:1},
+  {q:"A movement along the demand curve is caused by:",o:["Changes in consumer income","Changes in tastes and preferences","Changes in the price of the good itself","Changes in population"],a:2},
+  {q:"Which of the following would cause the demand curve for high-end electronics in Cambodia to shift outward?",o:["A decrease in price of electronics","An increase in production costs","Growth of the middle class","A fall in the number of sellers"],a:2},
+  {q:"According to the Law of Supply, when price increases (other things equal), sellers will:",o:["Supply less","Demand more","Supply more","Exit the market"],a:2},
+  {q:"Which of the following would shift the supply curve inward?",o:["Improved milling technology","Increase in market price of the good","Entry of new sellers","Increase in fertilizer prices"],a:3},
+  {q:"Market equilibrium occurs when:",o:["Demand exceeds supply","QD = QS","Supply exceeds demand","Price is zero"],a:1},
+  {q:"If quantity supplied exceeds quantity demanded, the market experiences:",o:["Surplus","Shortage","Equilibrium","Inflation"],a:0},
+  {q:"If technological advancement reduces the cost of producing smartphones, what is the most likely outcome?",o:["Supply curve shifts inward; price rises","Supply curve shifts outward; price falls and quantity increases","Demand curve shifts outward; price rises","Demand curve shifts inward; quantity decreases"],a:1},
+  {q:"Gross Domestic Product is best defined as:",o:["The total income earned by citizens worldwide","The total value of exports minus imports","Total market value of all final goods/services produced within a year","The total government revenue collected annually"],a:2},
+  {q:"Which factor does NOT shift the aggregate demand curve?",o:["Technology","Interest rates","Government spending","Consumer confidence"],a:0},
+  {q:"Which of the following is excluded from GDP calculation to avoid double-counting?",o:["Final goods","Household consumption","Intermediate goods (e.g., fabric used in garments)","Government spending"],a:2},
+  {q:"If inflation rises significantly but output remains the same, which measure of GDP would overstate economic growth?",o:["Real GDP","GDP per capita","Nominal GDP","Net Exports"],a:2},
+  {q:"Productivity is defined as:",o:["Output produced per worker per hour","GDP divided by population","Total wages paid in an economy","Total output of an economy"],a:0},
+  {q:"A recession is typically defined as 2 consecutive quarters of negative GDP growth.",o:["True","False"],a:0,tf:true},
+
+  // ── WEEK 2 ──
+  {q:"If the price elasticity of demand for a good is –0.4, demand for the good is:",o:["Perfectly elastic","Elastic","Unit elastic","Inelastic"],a:3},
+  {q:"Marginal cost is calculated as:",o:["Total cost divided by output","Fixed cost divided by output","The change in total cost divided by the change in output","Variable cost minus fixed cost"],a:2},
+  {q:"Why is the average total cost (ATC) curve typically U-shaped?",o:["Marginal cost always falls","Fixed costs increase continuously","Average fixed cost falls while average variable cost eventually rises","Output increases indefinitely"],a:2},
+  {q:"Which of the following measures is primarily associated with economic growth?",o:["Literacy rate","Life expectancy","Income distribution","GDP"],a:3},
+  {q:"Which three indicators are mostly considered in assessing true development?",o:["GDP growth, inflation, and exports","Poverty, unemployment, and inequality","Savings, investment, and trade balance","Education, health, and infrastructure"],a:1},
+  {q:"In Cambodia, what is the approximate poverty rate?",o:["5%","12%","20.5%","35%"],a:2},
+  {q:"Which of the following best describes the concept of 'sustenance' as a core value of development?",o:["Ability to meet basic needs such as food, shelter, and health","Expansion of export markets","Political independence","Industrial diversification"],a:0},
+  {q:"Which sector in Cambodia employs a significant proportion of women and contributes strongly to exports?",o:["Telecommunications","Banking","Agriculture","Garment sector"],a:3},
+  {q:"A monopoly company has price power.",o:["True","False"],a:0,tf:true},
+  {q:"Which of the following is an example of monopolistic competition in Cambodia?",o:["Electricity supply","Telecommunications providers","Coffee shops","Palm sugar vendors in traditional markets"],a:2},
+  {q:"The opportunity cost of producing one more unit of a good is best defined as:",o:["Total cost","Marginal benefit","The next best alternative forgone","Average cost"],a:2},
+  {q:"If inflation is 6% and nominal wages rise by 4%, real wages:",o:["Increase by 2%","Increase by 10%","Decrease by 2%","Remain unchanged"],a:2},
+  {q:"Which market structure is characterised by price-taking behaviour?",o:["Monopoly","Oligopoly","Monopolistic Competition","Perfect Competition"],a:3},
+  {q:"Economic development differs from economic growth because it includes:",o:["Only GDP increases","Structural and distributional changes","Population growth","Inflation control only"],a:1},
+  {q:"If CPI rises from 120 to 126, the inflation rate is:",o:["4%","5%","6%","10%"],a:1},
+  {q:"A perfectly competitive firm faces a perfectly elastic demand curve.",o:["True","False"],a:0,tf:true},
+  {q:"Economic growth automatically guarantees economic development.",o:["True","False"],a:1,tf:true},
+  {q:"Higher unemployment generally reduces aggregate demand.",o:["True","False"],a:0,tf:true},
+
+  // ── WEEK 3 ──
+  {q:"If unemployment rises while inflation remains high, the economy is likely experiencing:",o:["Deflation","Recession","Stagflation","Recovery"],a:2},
+  {q:"What is a business cycle?",o:["A permanent decline in economic growth","A government policy to control inflation","Fluctuations of GDP around its long-term growth trend","Changes in stock market prices only"],a:2},
+  {q:"Which phase of the business cycle is characterized by rising employment and output?",o:["Contraction","Trough","Peak","Expansion"],a:3},
+  {q:"A recession is usually defined as:",o:["A fall in prices for one month","A drop in employment only","Rising inflation and output","Negative GDP growth for at least two consecutive quarters"],a:3},
+  {q:"Stagflation refers to a situation with:",o:["Low inflation and high growth","Rising employment and production","Stable prices and high growth","High inflation, high unemployment, and low economic growth"],a:3},
+  {q:"Which of the following is an example of fiat money?",o:["Gold coins","Silver bars","Rice used for exchange","Notes and coins"],a:3},
+  {q:"Which measure of the money supply includes current accounts?",o:["M3","M2 minus M1","M1","Fiscal balance"],a:2},
+  {q:"In fractional-reserve banking, banks:",o:["Keep all deposits as reserves","Lend all deposits without reserves","Keep a fraction of deposits and lend the rest","Do not influence the money supply"],a:2},
+  {q:"According to the money multiplier formula (M = 1/R), if the reserve ratio is 10%, the multiplier equals:",o:["1","5","20","10"],a:3},
+  {q:"What is a key difference between fiscal policy and monetary policy?",o:["Fiscal policy is controlled by banks","Monetary policy uses taxes","Fiscal policy is conducted by government & monetary policy is conducted by central banks","Monetary policy focuses only on employment"],a:2},
+  {q:"Which of the following best describes full central bank independence?",o:["Government sets interest rates","Government controls the money supply","Government and central bank share decisions equally","The central bank sets both policy targets and interest rates"],a:3},
+  {q:"What is fiscal policy?",o:["Central bank control of interest rates","Regulation of financial markets","Government use of spending and taxation to influence the economy","Control of exchange rates"],a:2},
+  {q:"A structural deficit refers to:",o:["A deficit caused by inflation","A deficit caused by exchange rate changes","A temporary deficit during recession","A deficit that persists even when the economy is at full capacity"],a:3},
+  {q:"Why does government spending usually have a stronger multiplier effect than tax cuts?",o:["Tax cuts increase inflation immediately","Government spending reduces imports","Tax cuts eliminate saving","Government spending enters the economy directly"],a:3},
+  {q:"Which policy tool is directly controlled by the central bank?",o:["Government spending","Reserve requirement","Income tax","Welfare benefits"],a:1},
+  {q:"Expansionary fiscal policy is most appropriate during:",o:["Economic boom","High inflation","Recession","Hyperinflation"],a:2},
+  {q:"If the reserve requirement increases, bank lending will:",o:["Increase","Decrease","Remain unchanged","Become unlimited"],a:1},
+  {q:"If government spending increases without a tax rise, the likely short-run effect is:",o:["Budget surplus","Lower interest rates","Budget deficit","Deflation"],a:2},
+  {q:"Which best explains crowding-out?",o:["Government spending increases exports","Higher interest rates reduce private investment","Taxes reduce inflation","Money supply expands"],a:1},
+  {q:"In the business cycle, the trough represents:",o:["Peak output","Highest inflation","Lowest economic activity","Recovery phase"],a:2},
+  {q:"Which is a key goal of monetary policy?",o:["Income redistribution","Price stability","Infrastructure spending","Employment guarantees"],a:1},
+  {q:"A fall in interest rates tends to increase investment spending.",o:["True","False"],a:0,tf:true},
+  {q:"The business cycle includes periods of expansion and contraction.",o:["True","False"],a:0,tf:true},
+  {q:"Fiscal policy decisions are usually subject to political influence.",o:["True","False"],a:0,tf:true},
+  {q:"An increase in taxes is an example of expansionary fiscal policy.",o:["True","False"],a:1,tf:true},
+  {q:"Open-market purchases by the central bank increase the money supply.",o:["True","False"],a:0,tf:true},
+  {q:"A recession always leads to deflation.",o:["True","False"],a:1,tf:true},
+
+  // ── 13 ADDITIONAL QUESTIONS ──
+  {q:"Which of the following best describes a public good?",o:["A good sold by the government","A non-excludable and non-rival good","A good with high production costs","A good consumed only by high-income households"],a:1},
+  {q:"The Gini coefficient measures:",o:["Inflation","Income inequality","GDP per capita","Unemployment rate"],a:1},
+  {q:"If a country's nominal GDP is $500 billion and the GDP deflator is 125, what is real GDP?",o:["$625 billion","$400 billion","$375 billion","$500 billion"],a:1},
+  {q:"Which of the following is a characteristic of an oligopoly?",o:["Many small firms with no market power","Perfect information for all buyers","A few large firms with significant market power","Free entry and exit with zero long-run profit"],a:2},
+  {q:"The Human Development Index (HDI) measures which three dimensions?",o:["GDP, trade, and military power","Health, education, and standard of living","Inflation, unemployment, and growth","Exports, savings, and investment"],a:1},
+  {q:"Price elasticity of supply measures:",o:["How responsive supply is to a change in consumer income","How responsive quantity supplied is to a change in price","The ratio of fixed to variable costs","The rate of change of the supply curve"],a:1},
+  {q:"What happens in a market when a price floor is set above the equilibrium price?",o:["Shortage occurs","Surplus occurs","Equilibrium is maintained","Price falls automatically"],a:1},
+  {q:"Which of the following is an automatic stabiliser?",o:["A new infrastructure project","A sudden change in interest rates","Unemployment benefits","An emergency tax cut"],a:2},
+  {q:"Quantitative easing (QE) involves:",o:["Increasing taxes to reduce money supply","The central bank purchasing assets to inject money into the economy","Setting a fixed exchange rate","Reducing government spending"],a:1},
+  {q:"The Consumer Price Index (CPI) measures:",o:["The average price of goods produced by firms","Changes in the price level of a basket of consumer goods","The total value of exports","Government expenditure on welfare"],a:1},
+  {q:"In the long run, a perfectly competitive firm earns:",o:["Economic profit","Normal (zero) profit","Monopoly profit","Negative profit only"],a:1},
+  {q:"Which of the following would most likely shift the aggregate supply curve outward?",o:["An increase in input costs","A rise in corporate taxes","Improvements in technology","An increase in consumer spending"],a:2},
+  {q:"A current account deficit means a country is:",o:["Exporting more than it imports","Importing more goods and services than it exports","Running a budget surplus","Experiencing deflation"],a:1},
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let studentName = '';
+let questions = [];
+let answers = new Array(80).fill(null);
+let currentQ = 0;
+let submitted = false;
+
+const TEACHER_PW = 'econ2026';
+const STORAGE_KEY = 'econ_quiz_results_v1';
+
+// ═══════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function saveResult(name, score, answers) {
+  let results = [];
+  try { results = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){}
+  // Remove previous entry for same name
+  results = results.filter(r => r.name.toLowerCase() !== name.toLowerCase());
+  results.push({ name, score, total: 80, pct: Math.round(score/80*100), ts: Date.now() });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+}
+
+function getResults() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e){ return []; }
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ LOGIC
+// ═══════════════════════════════════════════════
+function startQuiz() {
+  const nameInput = document.getElementById('student-name').value.trim();
+  if (!nameInput) {
+    document.getElementById('name-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('name-error').style.display = 'none';
+  studentName = nameInput;
+  questions = shuffle(ALL_QUESTIONS);
+  answers = new Array(80).fill(null);
+  currentQ = 0;
+  submitted = false;
+  document.getElementById('qh-name-display').textContent = studentName;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const total = questions.length;
+
+  document.getElementById('question-num').textContent = `QUESTION ${currentQ + 1} OF ${total}`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('qh-count').textContent = `${currentQ + 1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${((currentQ + 1) / total) * 100}%`;
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[currentQ] === i ? ' selected' : '');
+    div.innerHTML = `<span class="opt-letter">${q.tf ? (i===0?'T':'F') : letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i);
+    optDiv.appendChild(div);
+  });
+
+  renderNav();
+}
+
+function selectAnswer(i) {
+  if (submitted) return;
+  answers[currentQ] = i;
+  renderQuestion();
+}
+
+function renderNav() {
+  const nav = document.getElementById('quiz-nav');
+  nav.innerHTML = '';
+  if (currentQ > 0) {
+    const prev = document.createElement('button');
+    prev.className = 'btn-nav';
+    prev.textContent = '← Previous';
+    prev.onclick = () => { currentQ--; renderQuestion(); };
+    nav.appendChild(prev);
+  }
+  const spacer = document.createElement('div'); spacer.style.flex = '1'; nav.appendChild(spacer);
+  if (currentQ < questions.length - 1) {
+    const next = document.createElement('button');
+    next.className = 'btn-nav primary';
+    next.textContent = 'Next →';
+    next.onclick = () => { currentQ++; renderQuestion(); };
+    nav.appendChild(next);
+  } else {
+    const sub = document.createElement('button');
+    sub.className = 'btn-nav submit';
+    sub.textContent = 'Submit Test ✓';
+    sub.onclick = confirmSubmit;
+    nav.appendChild(sub);
+  }
+}
+
+function confirmSubmit() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('confirm-answered').textContent = answered;
+  document.getElementById('confirm-overlay').style.display = 'flex';
+}
+
+function finalSubmit() {
+  submitted = true;
+  document.getElementById('confirm-overlay').style.display = 'none';
+  showResults();
+}
+
+// ═══════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════
+function showResults() {
+  let score = 0;
+  questions.forEach((q, i) => { if (answers[i] === q.a) score++; });
+  const pct = Math.round(score / 80 * 100);
+  saveResult(studentName, score, answers);
+
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('result-name').textContent = studentName;
+
+  let grade, colour;
+  if (pct >= 80) { grade = 'Excellent work! 🎉'; colour = 'var(--green)'; }
+  else if (pct >= 60) { grade = 'Good effort! Keep reviewing.'; colour = 'var(--accent)'; }
+  else { grade = 'Keep studying — you\'ll get there!'; colour = 'var(--accent2)'; }
+  document.getElementById('result-sub').textContent = `${pct}% — ${grade}`;
+  document.getElementById('score-ring').style.borderColor = colour;
+  document.getElementById('score-num').style.color = colour;
+
+  // Review list
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const correct = answers[i] === q.a;
+    const item = document.createElement('div');
+    item.className = 'review-item ' + (correct ? 'correct-item' : 'wrong-item');
+    const letters = ['A','B','C','D'];
+    const yourLabel = answers[i] !== null ? `${letters[answers[i]] || answers[i]}: ${q.o[answers[i]]}` : 'Not answered';
+    const corrLabel = `${letters[q.a] || q.a}: ${q.o[q.a]}`;
+    item.innerHTML = `
+      <div class="ri-top">
+        <div class="ri-icon">${correct ? '✅' : '❌'}</div>
+        <div class="ri-q">${i+1}. ${q.q}</div>
+      </div>
+      <div class="ri-answer">
+        ${!correct ? `<div class="your">Your answer: ${yourLabel}</div>` : ''}
+        <div class="correct">Correct: ${corrLabel}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+
+  showScreen('results');
+}
+
+// ═══════════════════════════════════════════════
+//  TEACHER / LEADERBOARD
+// ═══════════════════════════════════════════════
+function checkPw() {
+  const pw = document.getElementById('teacher-pw').value;
+  if (pw === TEACHER_PW) {
+    document.getElementById('pw-error').style.display = 'none';
+    renderLeaderboard();
+    showScreen('leaderboard');
+  } else {
+    document.getElementById('pw-error').style.display = 'block';
+  }
+}
+
+function renderLeaderboard() {
+  const results = getResults().sort((a,b) => b.score - a.score);
+  const tbody = document.getElementById('lb-body');
+  const noData = document.getElementById('lb-no-data');
+  const stats = document.getElementById('lb-stats');
+
+  if (results.length === 0) {
+    tbody.innerHTML = '';
+    noData.style.display = 'block';
+    stats.innerHTML = '';
+    return;
+  }
+  noData.style.display = 'none';
+
+  const avg = Math.round(results.reduce((s,r) => s+r.pct, 0) / results.length);
+  const top = results[0];
+  const passed = results.filter(r => r.pct >= 50).length;
+  stats.innerHTML = `
+    <div class="stat-card"><div class="sv">${results.length}</div><div class="sl">SUBMITTED</div></div>
+    <div class="stat-card"><div class="sv">${avg}%</div><div class="sl">CLASS AVG</div></div>
+    <div class="stat-card"><div class="sv">${top.score}/80</div><div class="sl">TOP SCORE</div></div>
+    <div class="stat-card"><div class="sv">${passed}</div><div class="sl">PASSED (≥50%)</div></div>
+  `;
+
+  tbody.innerHTML = '';
+  results.forEach((r, i) => {
+    const rank = i + 1;
+    const badgeClass = rank<=3 ? `r${rank}` : '';
+    const barW = Math.max(r.pct, 2);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="rank-badge ${badgeClass}">${rank}</span></td>
+      <td>${r.name}</td>
+      <td><strong>${r.score}</strong> / 80</td>
+      <td style="color:${r.pct>=70?'var(--green)':r.pct>=50?'var(--accent)':'var(--red)'};font-weight:700">${r.pct}%</td>
+      <td><div class="score-bar-wrap"><div class="score-bar" style="width:${barW}px"></div><span style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted)">${r.pct}%</span></div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>
